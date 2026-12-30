@@ -7,6 +7,9 @@ on:
     branches:
       - main
 
+permissions:
+  id-token: write
+
 env:
   # Set the DOTNET_SKIP_FIRST_TIME_EXPERIENCE environment variable to stop wasting time caching packages
   DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
@@ -32,8 +35,14 @@ jobs:
       - name: Setup dotnet
         uses: actions/setup-dotnet@v5
 
+      - name: Log in to NuGet
+        id: nuget-login
+        uses: NuGet/login@v1
+        with:
+          user: ${{ secrets.NUGET_USER }}
+
       - name: Publish
         shell: bash
         run: |
           dotnet tool restore
-          dotnet build.cs --target="publish" --nuget-key="${{secrets.NUGET_API_KEY}}"
+          dotnet build.cs --target="publish" --nuget-key="${{ steps.nuget-login.outputs.NUGET_API_KEY }}"
